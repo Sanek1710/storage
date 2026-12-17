@@ -1,0 +1,27 @@
+import numpy as np
+from scipy.interpolate import UnivariateSpline
+
+
+def approx_plot(x: np.ndarray, y: np.ndarray, max_mse: float) -> np.ndarray:
+  n = len(x)
+  if n <= 3:
+    return y.copy()
+
+  idx = np.argsort(x)
+  x_s, y_s = x[idx], y[idx]
+  spline = UnivariateSpline(x_s, y_s, s=n * max_mse)
+  y_fit = np.empty_like(y, dtype=np.float64)
+  y_fit[idx] = spline(x_s)
+  return y_fit
+
+
+def smooth_plot(x: np.ndarray, y: np.ndarray, amplitude: float):
+  sigma = amplitude / 3
+  yf = approx_plot(x, y, sigma**2)
+  mask = abs(yf - y) > amplitude
+  yf[mask] = y[mask]
+  return yf
+
+ax = plt.subplot()
+ax.plot(x, y)
+ax.plot(x, smooth_plot(x, y, 50))
